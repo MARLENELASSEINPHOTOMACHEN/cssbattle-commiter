@@ -33,6 +33,14 @@ chrome.storage.local.get(
   }
 );
 
+document.getElementById('copy-minimizer').addEventListener('click', async () => {
+  const res = await fetch(chrome.runtime.getURL('plugin.js'));
+  const text = await res.text();
+  await navigator.clipboard.writeText(text);
+  status.textContent = 'Minimizer copied to clipboard!';
+  status.className = 'ok';
+});
+
 saveBtn.addEventListener('click', () => {
   const token = tokenInput.value.trim();
   const repo = repoInput.value.trim();
