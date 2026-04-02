@@ -1,24 +1,37 @@
 const tokenInput = document.getElementById('token');
 const repoInput = document.getElementById('repo');
 const branchInput = document.getElementById('branch');
+const minimizerToggle = document.getElementById('minimizer-toggle');
 const saveBtn = document.getElementById('save');
+
+// Persist minimizer toggle independently (no need to re-validate token)
+minimizerToggle.addEventListener('change', () => {
+  chrome.storage.local.set({ minimizerEnabled: minimizerToggle.checked });
+});
 const status = document.getElementById('status');
 
 // Load saved settings
-chrome.storage.local.get(['githubToken', 'githubRepo', 'githubBranch'], (data) => {
-  if (data.githubToken) tokenInput.value = data.githubToken;
-  if (data.githubRepo) repoInput.value = data.githubRepo;
-  if (data.githubBranch) branchInput.value = data.githubBranch;
+chrome.storage.local.get(
+  ['githubToken', 'githubRepo', 'githubBranch', 'minimizerEnabled'],
+  (data) => {
+    if (data.githubToken) tokenInput.value = data.githubToken;
+    if (data.githubRepo) repoInput.value = data.githubRepo;
+    if (data.githubBranch) branchInput.value = data.githubBranch;
+    minimizerToggle.checked = data.minimizerEnabled !== false; // default true
 
-  if (data.githubToken) {
-    chrome.runtime.sendMessage({ action: 'validateToken', token: data.githubToken }, (res) => {
-      if (res?.success) {
-        status.textContent = `Connected as ${res.login}`;
-        status.className = 'ok';
-      }
-    });
+    if (data.githubToken) {
+      chrome.runtime.sendMessage(
+        { action: 'validateToken', token: data.githubToken },
+        (res) => {
+          if (res?.success) {
+            status.textContent = `Connected as ${res.login}`;
+            status.className = 'ok';
+          }
+        }
+      );
+    }
   }
-});
+);
 
 saveBtn.addEventListener('click', () => {
   const token = tokenInput.value.trim();
@@ -45,7 +58,12 @@ saveBtn.addEventListener('click', () => {
     saveBtn.textContent = 'Save';
 
     if (res?.success) {
-      chrome.storage.local.set({ githubToken: token, githubRepo: repo, githubBranch: branch });
+      chrome.storage.local.set({
+        githubToken: token,
+        githubRepo: repo,
+        githubBranch: branch,
+        minimizerEnabled: minimizerToggle.checked,
+      });
       status.textContent = `Saved! Connected as ${res.login}`;
       status.className = 'ok';
     } else {

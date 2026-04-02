@@ -3,7 +3,7 @@
   "name": "CSS Battle Committer",
   "version": "1.0.0",
   "description": "Automatically commits your CSS Battle solutions to GitHub",
-  "permissions": ["storage"],
+  "permissions": ["storage", "scripting"],
   "host_permissions": [
     "https://cssbattle.dev/*",
     "https://api.github.com/*"

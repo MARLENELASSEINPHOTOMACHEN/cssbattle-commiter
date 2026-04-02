@@ -1,5 +1,32 @@
 (() => {
+  if (window.__cssBattleCommitterLoaded) return;
+  window.__cssBattleCommitterLoaded = true;
+
   let attachedBtn = null;
+
+  function minimize(code) {
+    return code
+      .replace(/;(\s*})/g, '$1')
+      .replace(/<\/\w+>(\s*<style>)/g, '$1')
+      .replace(/<\/style>/gi, '')
+      .replace(/\s*#/g, '#')
+      .replace(/%\s*/g, '%')
+      .replace(/(\s*}+\s*)+<!--/g, '<!--')
+      .replace(/(\s*}+\s*)+<\/style>/g, '</style>')
+      .replace(/(\s*}+\s*)+$/, '')
+      .replace(/<!--\s*?[^\s?\[][\s\S]*?-->/g, '')
+      .replace(/>\s*</g, '><')
+      .replace(/\/\*.*\*\/|\/\*[\s\S]*?\*\/|\n|\t|\v|\s{2,}/g, '')
+      .replace(/\s*\{\s*/g, '{')
+      .replace(/\s*}\s*/g, '}')
+      .replace(/\s*:\s*/g, ':')
+      .replace(/\s*;\s*/g, ';')
+      .replace(/\s*,\s*/g, ',')
+      .replace(/\s*~\s*/g, '~')
+      .replace(/\s*>\s*/g, '>')
+      .replace(/\s*\+\s*/g, '+')
+      .replace(/\s*!\s*/g, '!');
+  }
 
   function getCode() {
     const lines = document.querySelectorAll('.cm-content .cm-line');
@@ -57,16 +84,24 @@
 
     const date = new Date().toISOString().slice(0, 10);
 
-    chrome.runtime.sendMessage({ action: 'commit', code, date }, (response) => {
-      if (chrome.runtime.lastError) {
-        showToast(chrome.runtime.lastError.message, true);
-        return;
-      }
-      if (response?.success) {
-        showToast('Solution committed to GitHub!');
-      } else {
-        showToast(response?.error || 'Failed to commit', true);
-      }
+    chrome.storage.local.get(['minimizerEnabled'], (data) => {
+      const enabled = data.minimizerEnabled !== false; // default true
+      const charCount = enabled ? minimize(code).length : code.length;
+
+      chrome.runtime.sendMessage(
+        { action: 'commit', code, date, charCount },
+        (response) => {
+          if (chrome.runtime.lastError) {
+            showToast(chrome.runtime.lastError.message, true);
+            return;
+          }
+          if (response?.success) {
+            showToast(`Committed! (${charCount} chars)`);
+          } else {
+            showToast(response?.error || 'Failed to commit', true);
+          }
+        }
+      );
     });
   }
 

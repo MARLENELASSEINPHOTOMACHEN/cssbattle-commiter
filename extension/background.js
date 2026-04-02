@@ -1,6 +1,16 @@
+// Programmatic injection for SPA navigation (content script won't fire on client-side route changes)
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.url && /^https:\/\/cssbattle\.dev\/play\//.test(changeInfo.url)) {
+    chrome.scripting.executeScript({
+      target: { tabId },
+      files: ['content.js'],
+    });
+  }
+});
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'commit') {
-    handleCommit(request.code, request.date).then(sendResponse).catch((err) =>
+    handleCommit(request.code, request.date, request.charCount).then(sendResponse).catch((err) =>
       sendResponse({ success: false, error: err.message })
     );
     return true; // async response
@@ -39,9 +49,9 @@ async function githubFetch(url, token, options = {}) {
   return res;
 }
 
-async function handleCommit(code, date) {
+async function handleCommit(code, date, charCount) {
   const { token, repo, branch } = await getSettings();
-  const path = `cssbattle_${date}.html`;
+  const path = `cssbattle_${date}_${charCount}chars.html`;
   const url = `https://api.github.com/repos/${repo}/contents/${path}`;
 
   // Check if file already exists (to get SHA for update)

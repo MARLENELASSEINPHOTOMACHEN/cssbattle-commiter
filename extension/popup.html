@@ -21,7 +21,7 @@
       margin-bottom: 4px;
       color: #aaa;
     }
-    input {
+    input[type="text"], input[type="password"] {
       width: 100%;
       padding: 8px 10px;
       margin-bottom: 12px;
@@ -31,7 +31,20 @@
       color: #e0e0e0;
       font-size: 13px;
     }
-    input:focus { outline: none; border-color: #6c63ff; }
+    input[type="text"]:focus, input[type="password"]:focus {
+      outline: none;
+      border-color: #6c63ff;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .toggle-row label {
+      margin-bottom: 0;
+      cursor: pointer;
+    }
     button {
       width: 100%;
       padding: 10px;
@@ -64,6 +77,11 @@
 
   <label for="branch">Branch (optional)</label>
   <input type="text" id="branch" placeholder="main" />
+
+  <div class="toggle-row">
+    <input type="checkbox" id="minimizer-toggle" checked />
+    <label for="minimizer-toggle">Count minimized chars in filename</label>
+  </div>
 
   <button id="save">Save</button>
   <div id="status"></div>
